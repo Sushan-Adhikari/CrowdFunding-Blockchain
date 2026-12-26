@@ -122,7 +122,7 @@ function App() {
   return (
     <>
       <header>
-        <h1>CrowdChain</h1>
+        <h1><img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="34" height="34" /> CrowdChain</h1>
         <label>You are <select value={me} onChange={e => { setMe(+e.target.value); setNote(null); refresh(+e.target.value); }}>{people.map((p, i) => <option key={p.name} value={i}>{p.name}, {eth(v.balances[i])}</option>)}</select></label>
         <div className="clock">{date(v.now)}<button onClick={() => skip(7)}>Skip a week</button></div>
       </header>

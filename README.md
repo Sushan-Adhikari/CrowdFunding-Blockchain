@@ -1,3 +1,5 @@
+<img src="public/logo.svg" width="56" alt="">
+
 # CrowdChain
 
 All-or-nothing crowdfunding on Ethereum. Pledges are held by a Solidity contract until a campaign ends. If the goal is met the creator is paid, and if not, every backer can take their money back.

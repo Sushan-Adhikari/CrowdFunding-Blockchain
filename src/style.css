@@ -4,7 +4,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1rem/1.55 'Schibsted Gro
 button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .wait{padding:3rem}
 header{background:var(--green);color:#fff;display:flex;flex-wrap:wrap;gap:.75rem 2rem;align-items:center;padding:1rem clamp(1rem,4vw,3.5rem)}
-h1{font-size:1.35rem;font-weight:800;margin:0}
+h1{font-size:1.35rem;font-weight:800;margin:0;display:flex;align-items:center;gap:.6rem}h1 img{border-radius:6px}
 header select{background:#0c3a2d;color:#fff;border:1px solid var(--mid);border-radius:4px;padding:.35rem .5rem;margin-left:.4rem}
 .clock{margin-left:auto;display:flex;gap:1rem;align-items:center}.clock button{background:none;border:1px solid #7fae9b;border-radius:4px;padding:.3rem .75rem;cursor:pointer;color:#fff}.clock button:hover{background:#0c3a2d}
 .intro{background:var(--mint);padding:clamp(1.75rem,5vw,3.75rem) clamp(1rem,4vw,3.5rem) 1.75rem}
