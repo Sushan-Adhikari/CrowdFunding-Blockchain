@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { parseEther as eth } from 'ethers';
+import { parseEther as eth, ZeroHash } from 'ethers';
 import { Chain, people } from '../src/chain.js';
 
 const artifact = n => JSON.parse(readFileSync(new URL(`../build/${n}.json`, import.meta.url)));
@@ -12,7 +12,7 @@ const S = { Open: 0n, Funded: 1n, Failed: 2n, Claimed: 3n, Cancelled: 4n };
 async function setup(goal = '5') {
   const chain = await Chain.create({ time: 1_800_000_000 });
   const cc = await chain.deploy(asha, artifact('CrowdChain'));
-  await cc.write(asha, 'create', ['Library', 'Books', eth(goal), chain.time + 10n * DAY]);
+  await cc.write(asha, 'create', ['Library', 'Books', eth(goal), chain.time + 10n * DAY, ZeroHash]);
   return { chain, cc };
 }
 const reverts = (p, name) => assert.rejects(p, e => (assert.equal(e.reason, name), true));
@@ -23,10 +23,10 @@ test('create checks its inputs and records the sender as creator', async () => {
   assert.equal(c.creator, asha.address);
   assert.equal(state, S.Open);
   const t = chain.time;
-  await reverts(cc.write(asha, 'create', ['', 's', 1n, t + DAY]), 'EmptyTitle');
-  await reverts(cc.write(asha, 'create', ['t', 's', 0n, t + DAY]), 'BadGoal');
-  await reverts(cc.write(asha, 'create', ['t', 's', 1n, t]), 'BadDeadline'); // the 2023 contract accepted this
-  await reverts(cc.write(asha, 'create', ['t', 's', 1n, t + 181n * DAY]), 'BadDeadline');
+  await reverts(cc.write(asha, 'create', ['', 's', 1n, t + DAY, ZeroHash]), 'EmptyTitle');
+  await reverts(cc.write(asha, 'create', ['t', 's', 0n, t + DAY, ZeroHash]), 'BadGoal');
+  await reverts(cc.write(asha, 'create', ['t', 's', 1n, t, ZeroHash]), 'BadDeadline'); // the 2023 contract accepted this
+  await reverts(cc.write(asha, 'create', ['t', 's', 1n, t + 181n * DAY, ZeroHash]), 'BadDeadline');
   assert.equal(await cc.read('campaignCount'), 1n);
 });
 
@@ -107,7 +107,7 @@ test('random use: the contract always holds exactly what it owes', async () => {
     const op = rnd(10);
     try {
       let r;
-      if (op < 2) r = await cc.write(who, 'create', ['c', '', BigInt(1 + rnd(50)), chain.time + BigInt(1 + rnd(5)) * DAY]);
+      if (op < 2) r = await cc.write(who, 'create', ['c', '', BigInt(1 + rnd(50)), chain.time + BigInt(1 + rnd(5)) * DAY, ZeroHash]);
       else if (op < 6) r = await cc.write(who, 'pledge', [id], BigInt(rnd(30)));
       else if (op < 7) r = await cc.write(who, 'claim', [id]);
       else if (op < 8) r = await cc.write(who, 'refund', [id]);

@@ -2,6 +2,8 @@ import { formatEther } from 'ethers';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { people } from './chain.js';
+import Engraving from './Engraving.jsx';
+import { keep } from './pictures.js';
 import Rosette from './Rosette.jsx';
 import { DAY, Session } from './session.js';
 import './style.css';
@@ -27,6 +29,19 @@ const SAY = {
   Cancelled: () => 'Cancelled, backers can take their money back',
 };
 
+const SHOW = {
+  All: () => true,
+  Running: c => c.state === 'Open',
+  Started: (c, me) => c.creator === me,
+  Backed: c => c.mine > 0n,
+};
+const NONE = {
+  All: () => 'There are no campaigns yet.',
+  Running: () => 'No campaign is running right now.',
+  Started: name => `${name} has not started a campaign.`,
+  Backed: name => `${name} has no money in a campaign.`,
+};
+
 const VERB = {
   create: r => `started “${r.args[0]}”`,
   pledge: r => `pledged ${r.value} ETH`,
@@ -41,7 +56,7 @@ function Note({ c, me, act, busy, finish }) {
   const canRefund = (c.state === 'Failed' || c.state === 'Cancelled') && c.mine > 0n;
   return (
     <article className="banknote" data-state={c.state}>
-      <Rosette id={c.id} filled={Math.min(1, part)} />
+      <div className="seal"><Rosette id={c.id} filled={Math.min(1, part)} open={!!c.picture} />{c.picture && <Engraving src={c.picture} colour={c.state === 'Failed' || c.state === 'Cancelled' ? '#8d2b4d' : '#124a3a'} />}</div>
       <p className="value"><b>{eth(c.pledged)}</b> of {eth(c.goal)}</p>
       <h2>{c.title}</h2>
       <p>{c.story}</p>
@@ -62,20 +77,22 @@ function Note({ c, me, act, busy, finish }) {
   );
 }
 
-function NewCampaign({ now, act, done, busy }) {
+function NewCampaign({ now, act, done, busy, refuse }) {
   const iso = s => new Date(s * 1000).toISOString().slice(0, 10);
   return (
     <form className="new" onSubmit={async e => {
       e.preventDefault();
       const f = new FormData(e.target);
-      let goal;
+      let goal, picture;
+      try { picture = await keep(f.get('picture')); } catch { return refuse('That picture could not be read or kept. Try a JPEG or PNG.'); }
       try { goal = String(BigInt(Math.round(Number(f.get('goal')) * 1e6)) * 10n ** 12n); } catch { goal = '0'; }
-      const ok = await act('create', [f.get('title').trim(), f.get('story').trim(), goal, Math.floor(Date.parse(f.get('end') + 'T12:00:00Z') / 1000)], undefined, 'Campaign started.');
+      const ok = await act('create', [f.get('title').trim(), f.get('story').trim(), goal, Math.floor(Date.parse(f.get('end') + 'T12:00:00Z') / 1000), picture], undefined, 'Campaign started.');
       if (ok) done();
     }}>
       <h2>Start a campaign</h2>
       <label>Title<input name="title" required maxLength={80} /></label>
       <label>What the money is for<textarea name="story" rows={3} maxLength={400} /></label>
+      <label>A picture, if you have one<input name="picture" type="file" accept="image/*" /></label>
       <div className="two"><label>Goal in ETH<input name="goal" type="number" min="0.001" step="any" defaultValue="5" required /></label>
         <label>Ends on<input name="end" type="date" min={iso(now + DAY)} max={iso(now + 179 * DAY)} defaultValue={iso(now + 14 * DAY)} required /></label></div>
       <div className="acts"><button className="go" disabled={busy}>Start campaign</button><button type="button" className="quiet" onClick={done}>Close</button></div>
@@ -85,12 +102,13 @@ function NewCampaign({ now, act, done, busy }) {
 
 function App() {
   const session = useRef(null);
-  const [v, setV] = useState(null), [me, setMe] = useState(2), [note, setNote] = useState(null), [busy, setBusy] = useState(false), [making, setMaking] = useState(false);
+  const [v, setV] = useState(null), [me, setMe] = useState(2), [note, setNote] = useState(null), [busy, setBusy] = useState(false), [making, setMaking] = useState(false), [show, setShow] = useState('All'), [words, setWords] = useState('');
   const refresh = useCallback(async who => setV(await session.current.view(who)), []);
 
   useEffect(() => { let live = true; Session.open().then(s => { if (live) { session.current = s; refresh(2); } }); return () => { live = false; }; }, [refresh]);
   if (!v) return <p className="wait">Starting a blockchain in your browser…</p>;
 
+  const shown = v.campaigns.filter(c => SHOW[show](c, me) && `${c.title} ${c.story}`.toLowerCase().includes(words.trim().toLowerCase()));
   const act = async (fn, args, value, message) => {
     setBusy(true);
     try {
@@ -126,9 +144,14 @@ function App() {
         <p><b>The contract</b>{eth(v.held)}</p>
       </fieldset>
       <p className={`note ${note?.ok ? 'ok' : 'bad'}`} role="status">{note?.text}</p>
+      <div className="find">
+        <fieldset><legend className="hidden">Which campaigns</legend>{Object.keys(SHOW).map(s => <label key={s}><input type="radio" name="show" checked={show === s} onChange={() => setShow(s)} />{s}</label>)}</fieldset>
+        <input type="search" aria-label="Search campaigns" placeholder="Search campaigns" value={words} onChange={e => setWords(e.target.value)} />
+      </div>
       <main>
-        {v.campaigns.map(c => <Note key={c.id} c={c} me={me} act={act} busy={busy} finish={finish} />)}
-        {making ? <NewCampaign now={v.now} act={act} busy={busy} done={() => setMaking(false)} /> : <button className="blank" onClick={() => setMaking(true)}>Start a campaign of your own</button>}
+        {!shown.length && <p className="none">{words.trim() ? `No campaign here mentions “${words.trim()}”.` : NONE[show](people[me].name)}</p>}
+        {shown.map(c => <Note key={c.id} c={c} me={me} act={act} busy={busy} finish={finish} />)}
+        {making ? <NewCampaign now={v.now} act={act} busy={busy} done={() => setMaking(false)} refuse={text => setNote({ ok: false, text })} /> : <button className="blank" onClick={() => setMaking(true)}>Start a campaign of your own</button>}
       </main>
       <section className="ledger">
         <h2>What the chain recorded</h2>

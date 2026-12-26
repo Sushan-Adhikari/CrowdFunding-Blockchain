@@ -11,14 +11,14 @@ function path(petals, wobble, r, depth) {
   return d + 'Z';
 }
 
-export default memo(function Rosette({ id, filled }) {
+export default memo(function Rosette({ id, filled, open }) {
   const h = (id * 2654435761 + 977) >>> 0;
   const petals = 7 + (h % 8), wobble = petals * 2 + 1 + ((h >> 5) % 5);
   const rings = 9;
   return (
     <svg className="rosette" viewBox="0 0 200 200" aria-hidden="true">
       {Array.from({ length: rings }, (_, i) => (
-        <path key={i} d={path(petals, wobble, 24 + i * 7, 5 + i * 1.1)} className={(i + 1) / rings <= filled + 1e-9 ? 'on' : ''}
+        <path key={i} d={path(petals, wobble, (open ? 59 : 24) + i * (open ? 3.6 : 7), 5 + i * (open ? 0.4 : 1.1))} className={(i + 1) / rings <= filled + 1e-9 ? 'on' : ''}
           transform={`rotate(${(i * 180) / petals / 3} 100 100)`} />
       ))}
     </svg>

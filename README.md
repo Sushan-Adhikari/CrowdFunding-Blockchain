@@ -6,7 +6,7 @@ All-or-nothing crowdfunding on Ethereum. Pledges are held by a Solidity contract
 
 **[Try it in the browser](https://sushan-adhikari.github.io/CrowdFunding-Blockchain/)** (no wallet or test ETH needed)
 
-![Campaigns drawn like banknotes, under a row of wallets](screenshot.png)
+![Campaigns drawn like banknotes with engraved pictures, under a row of wallets](screenshot.png)
 
 ## How to use it
 
@@ -14,11 +14,16 @@ All-or-nothing crowdfunding on Ethereum. Pledges are held by a Solidity contract
 2. Type an amount on a campaign and press **Pledge ETH**. The money moves from the wallet to the contract.
 3. Press **See how it ends** to move the chain past that campaign's end date.
 4. If the goal was missed, switch to a backer and press **Take back**. If it was met, switch to the person who started it and press **Claim**.
-5. Every step is a transaction, listed with its block and gas under **What the chain recorded**.
+5. **Start a campaign of your own**, with a picture if you like. **Started** and **Backed** show what belongs to the chosen wallet.
+6. Every step is a transaction, listed with its block and gas under **What the chain recorded**.
 
 ## Why it runs in the browser
 
 The first version, our fourth-semester project in 2023, was deployed on the Goerli test network. Goerli has since been shut down, so that site can no longer read or write anything. This version runs the same kind of contract on [EthereumJS](https://github.com/ethereumjs/ethereumjs-monorepo), an implementation of the Ethereum Virtual Machine in JavaScript. The page signs real transactions, mines them into blocks and executes the compiled bytecode locally. It is a private chain in one browser tab, not a public network.
+
+## Pictures
+
+The 2023 version stored a link to each picture, and most of those links would be dead by now. This contract stores a fingerprint (keccak-256) of the picture instead. The picture itself stays in the browser and is shown only if it matches the fingerprint. The page draws it with lines that get thicker where the picture is darker, like the portrait on a banknote. The green rings around it fill up with the pledges.
 
 ## What was wrong with the first contract
 
@@ -56,4 +61,4 @@ GitHub Actions runs the tests and publishes the page on every push. All versions
 
 ## Team
 
-The 2023 project was built by Sushan Adhikari, Darshan Lamichhane, Santosh Yadav and Samman Pathak at Kathmandu University, and is kept in [`legacy/`](legacy/). Sushan rebuilt the contract, tests and interface in December 2026.
+The 2023 project was built by Sushan Adhikari, Darshan Lamichhane, Santosh Yadav and Samman Pathak at Kathmandu University, and is kept in [`legacy/`](legacy/). Its lock files were removed because of known vulnerabilities in old packages. The complete original is under the tag [`original-2023`](https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain/tree/original-2023). Sushan rebuilt the contract, tests and interface in December 2026.

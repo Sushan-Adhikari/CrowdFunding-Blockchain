@@ -14,6 +14,7 @@ contract CrowdChain {
         uint128 pledged; // total pledged, never reduced, so the outcome cannot change after the deadline
         string title;
         string story;
+        bytes32 picture; // keccak-256 of the picture, which is kept outside the chain. Zero if there is none
     }
 
     enum State { Open, Funded, Failed, Claimed, Cancelled }
@@ -38,7 +39,7 @@ contract CrowdChain {
     error WrongState(State state);
     error TransferFailed();
 
-    function create(string calldata title, string calldata story, uint128 goal, uint64 deadline)
+    function create(string calldata title, string calldata story, uint128 goal, uint64 deadline, bytes32 picture)
         external
         returns (uint256 id)
     {
@@ -48,6 +49,7 @@ contract CrowdChain {
         id = campaignCount++;
         Campaign storage c = _campaigns[id];
         (c.creator, c.deadline, c.goal, c.title, c.story) = (msg.sender, deadline, goal, title, story);
+        c.picture = picture;
         emit Created(id, msg.sender, goal, deadline, title);
     }
 
