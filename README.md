@@ -23,7 +23,7 @@ The first version, our fourth-semester project in 2023, was deployed on the Goer
 
 ## Pictures
 
-The 2023 version stored a link to each picture, and most of those links would be dead by now. This contract stores a fingerprint (keccak-256) of the picture instead. The picture itself stays in the browser and is shown only if it matches the fingerprint. The page draws it with lines that get thicker where the picture is darker, like the portrait on a banknote. The green rings around it fill up with the pledges.
+The 2023 version stored a link to each picture, and a link can die or show something else later. This contract stores a fingerprint (keccak-256) of the picture instead. The picture itself stays in the browser and is shown only if it matches the fingerprint. The page draws it with lines that get thicker where the picture is darker, like the portrait on a banknote. The green rings around it fill up with the pledges.
 
 ## What was wrong with the first contract
 
