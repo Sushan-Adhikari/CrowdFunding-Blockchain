@@ -6,7 +6,15 @@ All-or-nothing crowdfunding on Ethereum. Pledges are held by a Solidity contract
 
 **[Try it in the browser](https://sushan-adhikari.github.io/CrowdFunding-Blockchain/)** (no wallet or test ETH needed)
 
-![CrowdChain showing how much ETH the contract holds, a campaign and the transaction history](screenshot.png)
+![Campaigns drawn like banknotes, under a row of wallets](screenshot.png)
+
+## How to use it
+
+1. Choose whose wallet you are using. All five people are made up, and the dashed box shows what the contract holds.
+2. Type an amount on a campaign and press **Pledge ETH**. The money moves from the wallet to the contract.
+3. Press **See how it ends** to move the chain past that campaign's end date.
+4. If the goal was missed, switch to a backer and press **Take back**. If it was met, switch to the person who started it and press **Claim**.
+5. Every step is a transaction, listed with its block and gas under **What the chain recorded**.
 
 ## Why it runs in the browser
 
@@ -34,13 +42,17 @@ These tests are not a security audit. Do not use this contract with real money.
 
 ## Run it
 
+You need Node 20.19 or newer.
+
 ```bash
+git clone https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain.git
+cd CrowdFunding-Blockchain
 npm ci
-npm test
-npm run dev
+npm test         # compile the contracts and run the 8 tests
+npm run dev      # the app, at the address it prints
 ```
 
-Needs Node 20.19 or newer. All versions, including the Solidity compiler (0.8.30), are pinned.
+GitHub Actions runs the tests and publishes the page on every push. All versions, including the Solidity compiler (0.8.30), are pinned.
 
 ## Team
 

@@ -35,40 +35,28 @@ const VERB = {
   cancel: () => 'cancelled a campaign',
 };
 
-function MoneyBar({ v }) {
-  const inWallets = v.balances.reduce((a, b) => a + b, 0n), total = inWallets + v.held;
-  return (
-    <section className="money" aria-label="Where the money is">
-      <div className="bar"><span style={{ flexGrow: Number(formatEther(v.held)) || 0.001 }} className="held" /><span style={{ flexGrow: Number(formatEther(inWallets)) }} /></div>
-      <p><b>{eth(v.held)}</b> is held by the contract. The other {eth(total - v.held)} is in people’s wallets. Nobody, including the creator, can move the held money early.</p>
-    </section>
-  );
-}
-
-function Campaign({ c, me, act, busy }) {
+function Note({ c, me, act, busy, finish }) {
   const [amount, setAmount] = useState('1');
   const part = Number(c.pledged) / Number(c.goal), mine = c.creator === me;
   const canRefund = (c.state === 'Failed' || c.state === 'Cancelled') && c.mine > 0n;
   return (
-    <article className="campaign" data-state={c.state}>
+    <article className="banknote" data-state={c.state}>
       <Rosette id={c.id} filled={Math.min(1, part)} />
-      <div className="body">
-        <h3>{c.title}</h3>
-        <p className="by">Started by {mine ? 'you' : people[c.creator]?.name}, {c.state === 'Open' ? 'ends' : 'ended'} {date(c.deadline)}</p>
-        <p>{c.story}</p>
-        <p className="sum"><b>{eth(c.pledged)}</b> of {eth(c.goal)} pledged. {SAY[c.state](c)}.</p>
-        {c.backers.length > 0 && <p className="by">{c.state === 'Failed' || c.state === 'Cancelled' ? 'Still to refund: ' : 'Backers: '}{c.backers.map(b => `${b.name} ${eth(b.amount)}`).join(', ')}</p>}
-        <div className="acts">
-          {c.state === 'Open' && (
-            <form onSubmit={e => { e.preventDefault(); act('pledge', [c.id], amount, `You pledged ${amount} ETH. The contract is holding it.`); }}>
-              <input aria-label={`Amount in ETH for ${c.title}`} value={amount} onChange={e => setAmount(e.target.value)} type="number" min="0.001" step="any" required />
-              <span>ETH</span><button className="go" disabled={busy}>Pledge</button>
-            </form>
-          )}
-          {c.state === 'Open' && mine && <button className="quiet" disabled={busy} onClick={() => act('cancel', [c.id], undefined, 'Campaign cancelled. Backers can take their money back.')}>Cancel campaign</button>}
-          {c.state === 'Funded' && mine && <button className="go" disabled={busy} onClick={() => act('claim', [c.id], undefined, `${eth(c.pledged)} is now in your wallet.`)}>Claim {eth(c.pledged)}</button>}
-          {canRefund && <button className="go" disabled={busy} onClick={() => act('refund', [c.id], undefined, `${eth(c.mine)} is back in your wallet.`)}>Take back {eth(c.mine)}</button>}
-        </div>
+      <p className="value"><b>{eth(c.pledged)}</b> of {eth(c.goal)}</p>
+      <h2>{c.title}</h2>
+      <p>{c.story}</p>
+      <p className="by">{mine ? 'You' : people[c.creator]?.name} started this. {SAY[c.state](c)}.{c.backers.length > 0 && ` ${c.state === 'Failed' || c.state === 'Cancelled' ? 'Still to refund: ' : 'Backed by '}${c.backers.map(b => `${b.name} (${eth(b.amount)})`).join(', ')}.`}</p>
+      <div className="acts">
+        {c.state === 'Open' && (
+          <form onSubmit={e => { e.preventDefault(); act('pledge', [c.id], amount, `You pledged ${amount} ETH. The contract is holding it.`); }}>
+            <input aria-label={`Amount in ETH for ${c.title}`} value={amount} onChange={e => setAmount(e.target.value)} type="number" min="0.001" step="any" required />
+            <button className="go" disabled={busy}>Pledge ETH</button>
+          </form>
+        )}
+        {c.state === 'Funded' && mine && <button className="go" disabled={busy} onClick={() => act('claim', [c.id], undefined, `${eth(c.pledged)} is now in your wallet.`)}>Claim {eth(c.pledged)}</button>}
+        {canRefund && <button className="go" disabled={busy} onClick={() => act('refund', [c.id], undefined, `${eth(c.mine)} is back in your wallet.`)}>Take back {eth(c.mine)}</button>}
+        {c.state === 'Open' && <button className="link" disabled={busy} onClick={() => finish(c)}>See how it ends</button>}
+        {c.state === 'Open' && mine && <button className="link" disabled={busy} onClick={() => act('cancel', [c.id], undefined, 'Campaign cancelled. Backers can take their money back.')}>Cancel it</button>}
       </div>
     </article>
   );
@@ -117,36 +105,40 @@ function App() {
       setBusy(false);
     }
   };
-  const skip = async n => { session.current.skip(n); setNote({ ok: true, text: `Moved ${n} days ahead.` }); await refresh(me); };
+  const finish = async c => {
+    session.current.skip(Math.floor((c.deadline - v.now) / DAY) + 1);
+    const met = c.pledged >= c.goal;
+    setNote({ ok: true, text: `It is now after ${date(c.deadline)}. “${c.title}” ${met ? `met its goal, so ${people[c.creator].name} can claim the money.` : 'missed its goal, so its backers can take their money back.'}` });
+    await refresh(me);
+  };
 
   return (
     <>
-      <header>
-        <h1><img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="34" height="34" /> CrowdChain</h1>
-        <label>You are <select value={me} onChange={e => { setMe(+e.target.value); setNote(null); refresh(+e.target.value); }}>{people.map((p, i) => <option key={p.name} value={i}>{p.name}, {eth(v.balances[i])}</option>)}</select></label>
-        <div className="clock">{date(v.now)}<button onClick={() => skip(7)}>Skip a week</button></div>
-      </header>
       <div className="intro">
-        <h2>Fund it together, or get your money back</h2>
-        <p>Pledges sit in a contract until a campaign ends. If it reaches its goal, the creator is paid. If it does not, everyone can take their money back. Switch between people and skip ahead in time to see both endings.</p>
-        <MoneyBar v={v} />
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="72" height="72" />
+        <h1>CrowdChain</h1>
+        <p>Fund a project together. The money waits in a contract, and if the goal is missed everyone gets it back.</p>
       </div>
+      <fieldset className="wallets">
+        <legend>Whose wallet are you using?</legend>
+        {people.map((p, i) => (
+          <label key={p.name}><input type="radio" name="me" checked={me === i} onChange={() => { setMe(i); setNote(null); refresh(i); }} /><b>{p.name}</b>{eth(v.balances[i])}</label>))}
+        <p><b>The contract</b>{eth(v.held)}</p>
+      </fieldset>
       <p className={`note ${note?.ok ? 'ok' : 'bad'}`} role="status">{note?.text}</p>
       <main>
-        <section>
-          {making ? <NewCampaign now={v.now} act={act} busy={busy} done={() => setMaking(false)} /> : <button className="go start" onClick={() => setMaking(true)}>Start a campaign</button>}
-          {v.campaigns.map(c => <Campaign key={c.id} c={c} me={me} act={act} busy={busy} />)}
-        </section>
-        <aside>
-          <h2>What the chain recorded</h2>
-          <ol>{v.receipts.map(r => (
-            <li key={r.hash}><b>{people[r.who].name}</b> {VERB[r.fn](r)}<small>Block {r.block}, {date(r.t)}, {r.gas.toLocaleString()} gas<br /><code title={r.hash}>{r.hash.slice(0, 22)}…</code></small></li>))}</ol>
-        </aside>
+        {v.campaigns.map(c => <Note key={c.id} c={c} me={me} act={act} busy={busy} finish={finish} />)}
+        {making ? <NewCampaign now={v.now} act={act} busy={busy} done={() => setMaking(false)} /> : <button className="blank" onClick={() => setMaking(true)}>Start a campaign of your own</button>}
       </main>
-      <footer>
-        <p>This page runs the compiled Solidity contract on a real Ethereum virtual machine in your browser. Transactions are signed and mined here, so there is no wallet to connect and no real money. The people and campaigns are made up.</p>
-        <p><a href="https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain">Source and contract</a><a href="https://www.sushanadhikari.com.np/">Sushan Adhikari</a><button className="link" onClick={async () => { await session.current.reset(); setNote({ ok: true, text: 'Started over.' }); refresh(me); }}>Start over</button></p>
-      </footer>
+      <section className="ledger">
+        <h2>What the chain recorded</h2>
+        <div><table>
+          <thead><tr><th>Block</th><th>Date</th><th>What happened</th><th>Gas</th><th>Transaction</th></tr></thead>
+          <tbody>{v.receipts.map(r => <tr key={r.hash}><td>{r.block}</td><td>{date(r.t)}</td><td><b>{people[r.who].name}</b> {VERB[r.fn](r)}</td><td>{r.gas.toLocaleString()}</td><td title={r.hash}>{r.hash.slice(0, 14)}…</td></tr>)}</tbody>
+        </table></div>
+        <p>This page runs the compiled Solidity contract on a real Ethereum virtual machine in your browser. There is no wallet to connect and no real money, and the people are made up. <button className="link" onClick={async () => { await session.current.reset(); setNote({ ok: true, text: 'Started over.' }); refresh(me); }}>Start over</button></p>
+        <p><a href="https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain">Source and contract</a>, by <a href="https://www.sushanadhikari.com.np/">Sushan Adhikari</a></p>
+      </section>
     </>
   );
 }
