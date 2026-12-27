@@ -1,31 +1,42 @@
-:root{--green:#124a3a;--mid:#3f7a66;--mint:#dcebe2;--rose:#a8305a;--blush:#f3cfda;--ink:#0d2b22;--line:#a9c8b9}
-*{box-sizing:border-box}
-body{margin:0;background:var(--mint);color:var(--ink);font:400 1rem/1.5 'Schibsted Grotesk',system-ui,sans-serif}
-#root{max-width:76rem;margin:auto;padding:clamp(1.5rem,4vw,3rem) clamp(.9rem,3vw,2rem)}
-button,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-.intro{text-align:center}.intro h1{font-size:clamp(2.4rem,6vw,3.6rem);line-height:1;font-weight:800;letter-spacing:-.03em;margin:.5rem 0}.intro p{max-width:46ch;margin:0 auto;font-size:1.15rem;text-wrap:balance}
-/* wallets */
-.wallets{border:0;padding:0;margin:2.25rem 0 0;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}.wallets legend{width:100%;text-align:center;padding:0;margin-bottom:.6rem}
-.wallets label,.wallets p{position:relative;display:grid;margin:0;padding:.55rem 1rem;min-width:7.5rem;border-radius:4px 14px 14px 4px;background:#fff;cursor:pointer;border-left:7px solid var(--line)}.wallets label>input{position:absolute;opacity:0;width:1px;height:1px}
-.wallets label:has(:checked){background:var(--green);color:#fff;border-color:var(--rose)}.wallets label:has(:focus-visible){outline:3px solid var(--rose);outline-offset:2px}
-.wallets p{background:none;border:1.5px dashed var(--mid);border-radius:4px;cursor:default}
-.note{max-width:46rem;margin:1.25rem auto 0;text-align:center;font-weight:600}.note:empty{display:none}.note.bad{color:var(--rose)}
-/* which campaigns */
-.find{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;justify-content:space-between;align-items:center;margin-top:2rem}.find fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.25rem 1.4rem}.find label{position:relative;cursor:pointer;padding:.3rem 0;border-bottom:3px solid transparent}.find label>input{position:absolute;opacity:0;width:1px;height:1px}
-.find label:has(:checked){font-weight:700;border-color:var(--rose)}.find label:has(:focus-visible){outline:3px solid var(--rose);outline-offset:2px}.find>input{width:15rem;border-radius:0}.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.none{align-self:center;font-size:1.15rem;margin:1rem 0}
-/* campaigns are printed like banknotes */
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,29rem),1fr));gap:1.5rem;margin:1.25rem 0 3.5rem}
-.banknote{position:relative;overflow:hidden;background:#fff;border:1.5px solid var(--green);outline:1.5px solid var(--green);outline-offset:-9px;padding:1.9rem;display:flex;flex-direction:column;align-items:flex-start;isolation:isolate}
-.seal{position:absolute;z-index:-1;right:-.75rem;top:-1.4rem;width:15.5rem;aspect-ratio:1}.rosette{position:absolute;width:100%}.engraving{position:absolute;left:21.5%;top:21.5%;width:57%;height:57%;border-radius:50%}.rosette path{fill:none;stroke:#d5e5dc;stroke-width:.8}.rosette .on{stroke:#5f9a86;stroke-width:1}
-[data-state=Failed] .on,[data-state=Cancelled] .on{stroke:#d58ba6}
-.value{margin:0;min-height:9.5rem;font-size:1.1rem}.value b{display:block;font-size:2.5rem;line-height:1.05;font-weight:800;letter-spacing:-.03em}
-h2{font-size:1.4rem;line-height:1.2;font-weight:800;margin:0;text-wrap:balance}.banknote>p:not(.value){margin:.5rem 0 0;max-width:52ch}.banknote .by{color:#3d5f53}
-.acts{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;margin-top:auto;padding-top:1.25rem}.acts form{display:flex}.acts form input{width:5rem;border-right:0;border-radius:0}.acts form .go{border-radius:0}
-input,textarea{border:1.5px solid var(--green);padding:.5rem .65rem;background:#fff;width:100%}
-.go{background:var(--green);color:#fff;border:1.5px solid var(--green);padding:.5rem 1rem;font-weight:600;cursor:pointer}.go:hover{background:#0c3a2d}.go:disabled{opacity:.5}
-.quiet{background:none;border:1.5px solid var(--green);padding:.5rem 1rem;cursor:pointer}.link{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
-.blank{min-height:12rem;background:none;border:2px dashed var(--mid);font-size:1.25rem;font-weight:600;cursor:pointer}.blank:hover{background:#cfe3d7}
-.new{background:#fff;border:2px dashed var(--mid);padding:1.75rem;display:grid;gap:.9rem}.new label{display:grid;gap:.3rem;font-weight:600}.new input,.new textarea{font-weight:400}.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.ledger div{overflow-x:auto;margin:.75rem 0 1.5rem}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem 1.25rem .5rem 0;border-bottom:1px solid var(--line);white-space:nowrap}td:nth-child(3){white-space:normal;min-width:15rem}
-.ledger p{max-width:75ch;margin:.5rem 0}a{color:inherit}
-@media(max-width:600px){.wallets label,.wallets p{min-width:calc(33.3% - .4rem);padding:.5rem .6rem;font-size:.95rem}.two{grid-template-columns:1fr}.seal{width:12.5rem;top:-.9rem}.value{min-height:7.6rem}.acts form input{width:4.5rem}}
+@import "tailwindcss";
+
+/* The colours of the 2023 app. Grey text is a little lighter and the buttons a little darker, so that they are easier to read. */
+@theme {
+  --font-epilogue: Epilogue, sans-serif;
+  --color-page: #13131a;
+  --color-card: #1c1c24;
+  --color-box: #28282e;
+  --color-raised: #2c2f32;
+  --color-line: #3a3a43;
+  --color-ink: #ffffff;
+  --color-soft: #c2c3cc;
+  --color-muted: #9c9dae;
+  --color-green: #1dc071;
+  --color-leaf: #4acd8d;
+  --color-violet: #7a58f0;
+  --color-bad: #ff9a8f;
+  --shadow-secondary: 10px 10px 20px rgba(2, 2, 2, 0.25);
+}
+[data-theme="light"] {
+  --color-page: #eef0f4;
+  --color-card: #ffffff;
+  --color-box: #e3e6ec;
+  --color-raised: #dfe3ea;
+  --color-line: #bfc4cf;
+  --color-ink: #16171f;
+  --color-soft: #3c3e4b;
+  --color-muted: #5b5d6d;
+  --color-violet: #6a45e6;
+  --color-bad: #b3261e;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  html[data-theme="light"] { color-scheme: light; }
+  body { background: var(--color-page) !important; color: var(--color-ink); font-family: var(--font-epilogue); }
+  button, summary { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .6; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--color-leaf); outline-offset: 2px; }
+  dialog::backdrop { background: rgba(0, 0, 0, .7); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

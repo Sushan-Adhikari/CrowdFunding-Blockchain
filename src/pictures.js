@@ -19,12 +19,13 @@ export function find(hash) {
 
 export const forget = () => localStorage.removeItem(KEY);
 
-/** Cuts a photo to a small square, keeps it in this browser and returns its fingerprint. */
+/** Cuts a photo to a wide card, keeps it in this browser and returns its fingerprint. */
 export async function keep(file) {
   if (!file?.size) return ZeroHash;
-  const image = await createImageBitmap(file), size = Math.min(image.width, image.height), canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 240;
-  canvas.getContext('2d').drawImage(image, (image.width - size) / 2, (image.height - size) / 2, size, size, 0, 0, 240, 240);
+  const image = await createImageBitmap(file), canvas = document.createElement('canvas');
+  canvas.width = 640; canvas.height = 360;
+  const scale = Math.max(640 / image.width, 360 / image.height), width = 640 / scale, height = 360 / scale;
+  canvas.getContext('2d').drawImage(image, (image.width - width) / 2, (image.height - height) / 2, width, height, 0, 0, 640, 360);
   const picture = canvas.toDataURL('image/jpeg', 0.8), hash = fingerprint(picture);
   localStorage.setItem(KEY, JSON.stringify({ ...saved(), [hash]: picture }));
   return hash;

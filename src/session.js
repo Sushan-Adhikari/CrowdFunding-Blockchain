@@ -5,7 +5,7 @@ import artifact from '../build/CrowdChain.json';
 import { Chain, people } from './chain.js';
 import { find, forget, seeds } from './pictures.js';
 
-const KEY = 'crowdchain-v3';
+const KEY = 'crowdchain-v4';
 export const DAY = 86400;
 export const STATES = ['Open', 'Funded', 'Failed', 'Claimed', 'Cancelled'];
 
@@ -66,6 +66,8 @@ export class Session {
     return r;
   }
 
+  get now() { return Number(this.chain.time); }
+
   skip(days) {
     this.chain.time += BigInt(days * DAY);
     this.save();
@@ -81,6 +83,7 @@ export class Session {
     await this.#replay(Session.#fresh());
   }
 
+  /** Everything the pages show, seen by person `who` (null when no wallet is connected). */
   async view(who) {
     const now = Number(this.chain.time), campaigns = [];
     for (let id = Number(await this.contract.read('campaignCount')) - 1; id >= 0; id--) {
@@ -90,7 +93,7 @@ export class Session {
         const amount = await this.contract.read('pledgeOf', id, p.address);
         if (amount) backers.push({ name: p.name, amount });
       }
-      const mine = backers.find(b => b.name === people[who].name)?.amount ?? 0n;
+      const mine = backers.find(b => b.name === people[who]?.name)?.amount ?? 0n;
       const creator = people.findIndex(p => p.address === c.creator);
       campaigns.push({ id, title: c.title, story: c.story, picture: find(c.picture), goal: c.goal, pledged: c.pledged, creator, state: STATES[Number(state)], left: Math.ceil((Number(c.deadline) - now) / DAY), deadline: Number(c.deadline), backers, mine });
     }

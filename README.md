@@ -6,16 +6,16 @@ All-or-nothing crowdfunding on Ethereum. Pledges are held by a Solidity contract
 
 **[Try it in the browser](https://sushan-adhikari.github.io/CrowdFunding-Blockchain/)** (no wallet or test ETH needed)
 
-![Campaigns drawn like banknotes with engraved pictures, under a row of wallets](screenshot.png)
+![The dashboard: a sidebar with icons, a search bar and three campaigns with pictures](screenshot.png)
 
 ## How to use it
 
-1. Choose whose wallet you are using. All five people are made up, and the dashed box shows what the contract holds.
-2. Type an amount on a campaign and press **Pledge ETH**. The money moves from the wallet to the contract.
-3. Press **See how it ends** to move the chain past that campaign's end date.
-4. If the goal was missed, switch to a backer and press **Take back**. If it was met, switch to the person who started it and press **Claim**.
-5. **Start a campaign of your own**, with a picture if you like. **Started** and **Backed** show what belongs to the chosen wallet.
-6. Every step is a transaction, listed with its block and gas under **What the chain recorded**.
+1. Press **Connect** and choose a wallet. All five people are made up and their ETH is play money. Press the name at the top to switch.
+2. Open a campaign, type an amount and press **Fund campaign**. The money moves from the wallet to the contract.
+3. Press **Skip to the end date** to move the chain past the end of that campaign.
+4. If the goal was missed, switch to a backer and open **Withdraw** in the sidebar to take the money back. If it was met, switch to the creator and withdraw it there.
+5. **Start a campaign** makes your own, with a picture if you like. **My campaigns** lists them.
+6. **Payments** shows where your money is, and every transaction with its block and gas.
 
 ## Why it runs in the browser
 
@@ -23,7 +23,11 @@ The first version, our fourth-semester project in 2023, was deployed on the Goer
 
 ## Pictures
 
-The 2023 version stored a link to each picture, and a link can die or show something else later. This contract stores a fingerprint (keccak-256) of the picture instead. The picture itself stays in the browser and is shown only if it matches the fingerprint. The page draws it with lines that get thicker where the picture is darker, like the portrait on a banknote. The green rings around it fill up with the pledges.
+The 2023 version stored a link to each picture, and a link can die or show something else later. This contract stores a fingerprint (keccak-256) of the picture instead. The picture itself stays in the browser and is shown only if it matches the fingerprint.
+
+## The interface
+
+It keeps the look and layout of our 2023 app: the sidebar, the search bar, the cards and the campaign page. The parts that did nothing then work now: search, payments, withdraw, log out and the light and dark switch. The text is easier to read, and everything works with a keyboard and on a phone.
 
 ## What was wrong with the first contract
 
