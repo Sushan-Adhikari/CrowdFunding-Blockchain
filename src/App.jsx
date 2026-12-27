@@ -5,6 +5,7 @@ import { useStateContext } from './context';
 import CampaignDetails from './pages/CampaignDetails.jsx';
 import CreateCampaign from './pages/CreateCampaign.jsx';
 import Home from './pages/Home.jsx';
+import How from './pages/How.jsx';
 import Payments from './pages/Payments.jsx';
 import Profile from './pages/Profile.jsx';
 import Withdraw from './pages/Withdraw.jsx';
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/campaign-details/:id" element={<CampaignDetails />} />
             <Route path="/payments" element={<Payments />} />
             <Route path="/withdraw" element={<Withdraw />} />
+            <Route path="/how-it-works" element={<How />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </main>

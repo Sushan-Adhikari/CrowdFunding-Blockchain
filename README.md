@@ -16,6 +16,18 @@ All-or-nothing crowdfunding on Ethereum. Pledges are held by a Solidity contract
 4. If the goal was missed, switch to a backer and open **Withdraw** in the sidebar to take the money back. If it was met, switch to the creator and withdraw it there.
 5. **Start a campaign** makes your own, with a picture if you like. **My campaigns** lists them.
 6. **Payments** shows where your money is, and every transaction with its block and gas.
+7. **[How it works](https://sushan-adhikari.github.io/CrowdFunding-Blockchain/#/how-it-works)** explains the stages of a campaign, what happens in a transaction, fingerprints, the attack that the contract prevents, and what is missing. It uses the numbers of the chain in your tab.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Running
+  Running --> GoalMet: end date, enough
+  Running --> GoalMissed: end date, too little
+  Running --> Cancelled: creator stops
+  GoalMet --> PaidOut: creator collects once
+  GoalMissed --> Refunds
+  Cancelled --> Refunds
+```
 
 ## Why it runs in the browser
 
