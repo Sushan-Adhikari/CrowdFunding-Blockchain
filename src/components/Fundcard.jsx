@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
-import tag from '../assets/type.svg';
-import { eth, name, percent, STAGE } from '../words.js';
+import { eth, name, percent, STAGE, TONE } from '../words.js';
 import Avatar from './Avatar.jsx';
 import Picture from './Picture.jsx';
 
@@ -10,9 +9,9 @@ export default function Fundcard({ campaign: c }) {
       <Picture src={c.picture} title={c.title} styles="w-full h-[158px] rounded-[15px]" />
       <div className="flex flex-col p-4">
         <p className="flex items-center mb-[14px] font-medium text-[13px] text-muted">
-          <img src={tag} alt="" className="w-[17px] h-[17px] mr-[10px] -mt-[3px]" />{STAGE[c.state]}
+          <span aria-hidden="true" className={`w-[9px] h-[9px] rounded-full mr-[9px] -mt-[2px] ${TONE[c.state]}`} />{STAGE[c.state]}<span className="ml-auto">{Math.round(percent(c))}%</span>
         </p>
-        <h2 className="font-semibold text-[16px] leading-[26px] truncate">{c.title}</h2>
+        <h2 className="font-semibold text-[16px] leading-[23px] line-clamp-2 min-h-[46px]">{c.title}</h2>
         <p className="mt-[3px] text-[15px] text-muted leading-[20px] truncate">{c.story || 'No story yet.'}</p>
         <div className="h-[5px] rounded bg-line mt-[14px] overflow-hidden"><div className="h-full bg-leaf" style={{ width: `${percent(c)}%` }} /></div>
         <div className="flex justify-between mt-[13px] gap-2">

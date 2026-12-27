@@ -27,7 +27,7 @@ The 2023 version stored a link to each picture, and a link can die or show somet
 
 ## The interface
 
-It keeps the look and layout of our 2023 app: the sidebar, the search bar, the cards and the campaign page. The parts that did nothing then work now: search, payments, withdraw, log out and the light and dark switch. The text is easier to read, and everything works with a keyboard and on a phone.
+It keeps the look and layout of our 2023 app: the sidebar, the search bar, the cards and the campaign page. That design comes from the tutorial we followed in 2023, [Build and Deploy a Web3 Blockchain Crowdfunding Platform](https://www.youtube.com/watch?v=BDCT6TYLYdI) by JavaScript Mastery. The parts that did nothing then work now: search, payments, withdraw, log out and the light and dark switch. The text is easier to read, and everything works with a keyboard and on a phone.
 
 ## What was wrong with the first contract
 
@@ -65,4 +65,4 @@ GitHub Actions runs the tests and publishes the page on every push. All versions
 
 ## Team
 
-The 2023 project was built by Sushan Adhikari, Darshan Lamichhane, Santosh Yadav and Samman Pathak at Kathmandu University, and is kept in [`legacy/`](legacy/). Its lock files were removed because of known vulnerabilities in old packages. The complete original is under the tag [`original-2023`](https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain/tree/original-2023). Sushan rebuilt the contract, tests and interface in December 2026.
+The 2023 project was built by Sushan Adhikari, Darshan Lamichhane, Santosh Yadav and Samman Pathak at Kathmandu University, and is kept in [`legacy/`](legacy/). Its lock files were removed because of known vulnerabilities in old packages. The complete original is under the tag [`original-2023`](https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain/tree/original-2023). It started from the [JavaScript Mastery tutorial](https://www.youtube.com/watch?v=BDCT6TYLYdI), which the 2023 contract and interface follow. In December 2026 Sushan wrote the present contract, its tests and the in-browser chain, and rebuilt the interface on them.

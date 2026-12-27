@@ -8,6 +8,7 @@ export const name = (i) => people[i]?.name ?? 'Unknown';
 
 /** The stage of a campaign, in a few words. */
 export const STAGE = { Open: 'Running', Funded: 'Goal met', Failed: 'Goal missed', Claimed: 'Paid out', Cancelled: 'Cancelled' };
+export const TONE = { Open: 'bg-leaf', Funded: 'bg-[#f3bb45]', Failed: 'bg-[#ff7a6b]', Claimed: 'bg-[#7ea6ff]', Cancelled: 'bg-muted' };
 export const EXPLAIN = {
   Open: 'The contract holds every payment until the end date.',
   Funded: 'The goal was met. The money is waiting for the creator.',

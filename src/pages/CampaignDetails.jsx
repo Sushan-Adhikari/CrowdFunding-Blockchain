@@ -14,6 +14,7 @@ function Fund({ c }) {
       {c.state === 'Open' && (
         <form className="flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); if (await send('pledge', [c.id], amount, `You paid in ${amount} ETH. The contract holds it until ${date(c.deadline)}.`)) setAmount(''); }}>
           <FormField label="Amount in ETH" type="number" min="0.001" step="any" placeholder="0.1" required value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <div className="flex gap-2">{['0.5', '1', '2'].map((x) => <button key={x} type="button" aria-pressed={amount === x} onClick={() => setAmount(x)} className={`flex-1 py-2 rounded-[8px] text-[15px] ${amount === x ? 'bg-ink text-page' : 'bg-box text-soft hover:bg-line'}`}>{x} ETH</button>)}</div>
           <CustomButton type="submit" title="Fund campaign" styles="w-full" disabled={busy} />
         </form>)}
       <div className="p-4 bg-page rounded-[10px]">

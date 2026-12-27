@@ -31,7 +31,7 @@ export default function App() {
           </Routes>
         </main>
         <footer className="mt-[60px] pt-5 border-t border-line text-[14px] leading-[23px] text-muted">
-          A Solidity contract on a real Ethereum virtual machine inside your browser. No real money, and no wallet needed. <a className="underline text-soft" href="https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain">Code and team</a>
+          A Solidity contract on a real Ethereum virtual machine inside your browser. No real money, and no wallet needed. <a className="underline text-soft" href="https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain">Code and team</a>. The design follows a <a className="underline text-soft" href="https://www.youtube.com/watch?v=BDCT6TYLYdI">tutorial by JavaScript Mastery</a>.
         </footer>
       </div>
       <ConnectWallet />
